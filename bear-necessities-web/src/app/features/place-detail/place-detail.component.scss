@@ -1,10 +1,12 @@
-$color-primary: #4db8a8;
+@use '../../../styles/variables' as tokens;
+
+$color-primary: tokens.$primary;
 $color-success: #4caf50;
 $color-warning: #ffc107;
-$color-text-primary: #333;
-$color-text-secondary: #666;
-$color-background: #f9f9f9;
-$color-border: #e0e0e0;
+$color-text-primary: tokens.$text-primary;
+$color-text-secondary: tokens.$text-secondary;
+$color-background: tokens.$background;
+$color-border: tokens.$border;
 $radius-lg: 12px;
 $radius-md: 8px;
 
