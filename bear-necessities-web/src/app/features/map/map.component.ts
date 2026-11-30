@@ -1147,12 +1147,19 @@ export class MapComponent implements AfterViewInit, OnDestroy {
           this.renderPlaceLayers();
           this.showInitialSpinner.set(false);
         },
-        error: () => console.error('Failed to load place density')
+        // Offline or a failed request must not leave the map (and a saved trip) behind the spinner
+        error: () => {
+          console.error('Failed to load place density');
+          this.showInitialSpinner.set(false);
+        }
       });
     } else {
       this.placesService.getByViewport(bbox, categoryFilter).subscribe({
         next: (places) => this.refreshMarkers(places),
-        error: () => console.error('Failed to load places')
+        error: () => {
+          console.error('Failed to load places');
+          this.showInitialSpinner.set(false);
+        }
       });
     }
   }

@@ -305,10 +305,21 @@ $radius-md: 8px;
 }
 
 .category-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
   background-color: $color-primary;
   color: white;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+
+  &.verified {
+    background-color: white;
+    color: $color-primary;
+  }
 }
 
 .hero-title {
@@ -431,6 +442,21 @@ $radius-md: 8px;
     strong {
       color: $color-text-primary;
       font-weight: 500;
+    }
+  }
+
+  .opening-hours {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+    margin: 8px 0;
+    color: $color-text-secondary;
+
+    strong {
+      color: $color-text-primary;
+      font-weight: 500;
+      margin-bottom: 2px;
     }
   }
 }

@@ -211,7 +211,8 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
           timezone: place.timezone || this.form.get('timezone')?.value,
           latitude: place.latitude,
           longitude: place.longitude,
-          isPermanent: place.isPermanent ?? true
+          isPermanent: place.isPermanent ?? true,
+          openingHours: place.openingHours || ''
         });
 
         this.selectedCategoryIds.set(place.categoryIds || []);
@@ -257,6 +258,7 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
       latitude: [null as number | null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null as number | null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       isPermanent: [true],
+      openingHours: ['', [Validators.maxLength(255)]],
       website: ['', [Validators.pattern(/^https?:\/\/.+/)]],
       facebook: ['', [Validators.pattern(/^https?:\/\/.+/)]],
       instagram: ['', [Validators.pattern(/^https?:\/\/.+/)]],
@@ -445,6 +447,8 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
       countryCode: formValue.countryCode || null,
       timezone: formValue.timezone,
       isPermanent: formValue.isPermanent,
+      // An edit sends '' to clear the hours; a new place just leaves them out
+      openingHours: (formValue.openingHours || '').trim() || (this.editPlaceId() ? '' : null),
       categoryIds: this.selectedCategoryIds(),
       externalLinks: externalLinks.length > 0 ? externalLinks : null
     };
@@ -467,10 +471,25 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
           this.router.navigate(['/map']);
         }
       },
-      error: () => {
+      error: (error) => {
         this.isSubmitting.set(false);
+        this.showServerErrors(error);
       }
     });
+  }
+
+  // 422 errors reach the form untouched by the interceptor; show each one under its field
+  private showServerErrors(error: { status?: number; error?: { errors?: Record<string, string[]> } }): void {
+    if (error?.status !== 422 || !error.error?.errors) return;
+    for (const [fieldName, messages] of Object.entries(error.error.errors)) {
+      const control = this.form.get(fieldName);
+      if (control) {
+        control.setErrors({ server: messages[0] });
+        control.markAsTouched();
+      } else {
+        this.toastService.error(messages[0]);
+      }
+    }
   }
 
   private submitEvent(): void {
@@ -564,6 +583,7 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
     if (field.errors['required']) return 'This field is required';
     if (field.errors['minlength']) return `Minimum ${field.errors['minlength'].requiredLength} characters`;
     if (field.errors['maxlength']) return `Maximum ${field.errors['maxlength'].requiredLength} characters`;
+    if (field.errors['server']) return field.errors['server'];
     if (field.errors['pattern']) return 'Must be a valid URL starting with http:// or https://';
     return 'Invalid value';
   }

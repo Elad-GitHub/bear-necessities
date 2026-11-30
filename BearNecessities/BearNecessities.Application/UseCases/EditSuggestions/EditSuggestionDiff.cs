@@ -19,6 +19,7 @@ public static class EditSuggestionDiff
         AddIfProposed(changes, "City", place.City, edit.City);
         AddIfProposed(changes, "Country", place.Country, edit.Country);
         AddIfProposed(changes, "Timezone", place.Timezone, edit.Timezone);
+        AddIfProposed(changes, "Opening hours", place.OpeningHours, edit.OpeningHours);
         AddIfProposed(changes, "Ongoing", YesNo(place.IsPermanent), edit.IsPermanent.HasValue ? YesNo(edit.IsPermanent.Value) : null);
 
         if (edit.Latitude.HasValue || edit.Longitude.HasValue)

@@ -1,3 +1,4 @@
+import { describeOpeningHours } from './opening-hours';
 import { Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { forkJoin, of, map } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -363,6 +364,10 @@ export class PlaceDetailComponent implements OnInit, OnDestroy {
   hasExternalLinks(): boolean {
     const place = this.place();
     return !!(place?.website || place?.facebook || place?.instagram);
+  }
+
+  openingHourRules(openingHours: string | null | undefined): string[] {
+    return describeOpeningHours(openingHours);
   }
 
   getStarRating(rating: number | undefined): number[] {

@@ -14,4 +14,5 @@ public record CreatePlaceRequest(
     string Timezone,
     bool IsPermanent,
     List<Guid> CategoryIds,
-    List<CreateExternalLinkDto>? ExternalLinks);
+    List<CreateExternalLinkDto>? ExternalLinks,
+    string? OpeningHours = null);

@@ -26,12 +26,8 @@
       <div class="hero-content">
         <div class="hero-info">
           <div class="category-badges">
-            <mat-chip class="category-chip">
-              {{ place.categoryName || 'Place' }}
-            </mat-chip>
-            <mat-chip class="category-chip" *ngIf="place.isVerified">
-              ✓ Verified
-            </mat-chip>
+            <span class="category-chip">{{ place.categoryName || 'Place' }}</span>
+            <span class="category-chip verified" *ngIf="place.isVerified">✓ Verified</span>
           </div>
           <h1 class="hero-title">{{ place.name }}</h1>
           <button class="next-up" *ngIf="upcomingEvents()[0] as nextEvent" (click)="openEvent(nextEvent)">
@@ -165,6 +161,10 @@
                 <p *ngIf="place.timezone">
                   <strong>Timezone:</strong> {{ place.timezone }}
                 </p>
+                <div class="opening-hours" *ngIf="place.openingHours">
+                  <strong>Opening hours:</strong>
+                  <span *ngFor="let rule of openingHourRules(place.openingHours)">{{ rule }}</span>
+                </div>
               </div>
             </mat-card-content>
           </mat-card>
@@ -207,10 +207,13 @@
                     star_border
                   </mat-icon>
                 </div>
-                <p class="rating-text">
-                  <strong>{{ reviewsAverage() || 'No' }}</strong> / 5
-                  ({{ reviewsTotal() }} reviews)
+                <p class="rating-text" *ngIf="reviewsTotal() > 0; else noReviews">
+                  <strong>{{ reviewsAverage() }}</strong> / 5
+                  ({{ reviewsTotal() }} {{ reviewsTotal() === 1 ? 'review' : 'reviews' }})
                 </p>
+                <ng-template #noReviews>
+                  <p class="rating-text">No reviews yet. Be the first.</p>
+                </ng-template>
               </div>
               <button mat-raised-button color="accent" class="full-width"
                 *ngIf="!isReviewFormOpen()" (click)="openReviewForm()">

@@ -1,3 +1,4 @@
+using BearNecessities.Application.Services.Places;
 using System.Text.Json;
 using BearNecessities.Application.Exceptions;
 using BearNecessities.Application.Interfaces;
@@ -49,6 +50,7 @@ public sealed class CreatePlaceHandler : IRequestHandler<CreatePlaceRequest, Cre
         place.SetDescription(request.Description);
         place.SetAddress(request.Address, request.City, request.Country, request.CountryCode);
         place.SetIsPermanent(request.IsPermanent);
+        place.SetOpeningHours(request.OpeningHours);
         place.UpdateCoordinates(request.Latitude, request.Longitude, h3Res8, h3Res5);
         place.Submit();
         // Admins are the reviewers, so their own listings skip the queue
@@ -113,6 +115,9 @@ public sealed class CreatePlaceHandler : IRequestHandler<CreatePlaceRequest, Cre
             errors["timezone"] = ["Timezone is required."];
         else if (request.Timezone.Length > 100)
             errors["timezone"] = ["Timezone must not exceed 100 characters."];
+
+        if (OpeningHoursRules.FindError(request.OpeningHours) is { } openingHoursError)
+            errors[OpeningHoursRules.FieldName] = [openingHoursError];
 
         if (request.CategoryIds is null || request.CategoryIds.Count == 0)
             errors["categoryIds"] = ["At least one category is required."];

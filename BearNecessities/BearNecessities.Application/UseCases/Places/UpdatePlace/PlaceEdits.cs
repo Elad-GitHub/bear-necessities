@@ -1,3 +1,4 @@
+using BearNecessities.Application.Services.Places;
 using System.Text.Json;
 using BearNecessities.Application.Exceptions;
 using BearNecessities.Domain.Entities;
@@ -98,6 +99,9 @@ public static class PlaceEdits
                 errors["timezone"] = [$"Timezone must not exceed {MaxTimezoneLength} characters."];
         }
 
+        if (OpeningHoursRules.FindError(request.OpeningHours) is { } openingHoursError)
+            errors[OpeningHoursRules.FieldName] = [openingHoursError];
+
         if (request.CategoryIds is not null)
         {
             if (request.CategoryIds.Count == 0)
@@ -166,5 +170,8 @@ public static class PlaceEdits
 
         if (request.IsPermanent.HasValue)
             place.SetIsPermanent(request.IsPermanent.Value);
+
+        if (request.OpeningHours is not null)
+            place.SetOpeningHours(request.OpeningHours);
     }
 }

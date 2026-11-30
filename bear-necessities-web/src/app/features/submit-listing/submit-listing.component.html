@@ -66,6 +66,15 @@
             <span class="error-msg" *ngIf="isFieldInvalid('timezone')">{{ getFieldError('timezone') }}</span>
           </div>
 
+          <div class="form-field" *ngIf="!isEventMode()">
+            <label for="openingHours">Opening hours</label>
+            <input id="openingHours" type="text" formControlName="openingHours"
+              placeholder="e.g. Mo-Fr 09:00-18:00; Sa 10:00-14:00"
+              [class.error]="isFieldInvalid('openingHours')" />
+            <span class="field-hint">Days Mo Tu We Th Fr Sa Su, 24-hour times, rules separated by ";". Use "24/7" for always open, "off" for closed days. Leave empty if unsure.</span>
+            <span class="error-msg" *ngIf="isFieldInvalid('openingHours')">{{ getFieldError('openingHours') }}</span>
+          </div>
+
           <div class="form-field">
             <label class="toggle-label">
               <span>Listing type</span>

@@ -71,6 +71,8 @@ export interface PlaceDetailDto {
   city?: string;
   country?: string;
   timezone?: string;
+  // OpenStreetMap opening_hours, e.g. "Mo-Fr 09:00-18:00; Sa 10:00-14:00"
+  openingHours?: string | null;
   isVerified?: boolean;
   seasonality?: 'permanent' | 'seasonal';
   averageRating?: number;

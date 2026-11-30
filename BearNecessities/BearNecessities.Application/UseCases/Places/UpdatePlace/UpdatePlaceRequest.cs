@@ -15,4 +15,6 @@ public record UpdatePlaceRequest(
     string? Timezone,
     bool? IsPermanent,
     List<Guid>? CategoryIds,
-    List<CreateExternalLinkDto>? ExternalLinks);
+    List<CreateExternalLinkDto>? ExternalLinks,
+    // null leaves the hours as they are; an empty string clears them
+    string? OpeningHours = null);
