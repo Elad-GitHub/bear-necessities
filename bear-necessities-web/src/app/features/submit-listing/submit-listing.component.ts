@@ -1,3 +1,4 @@
+import { LISTING_LIMITS } from '../../core/models/listing-limits';
 import { Component, OnInit, OnDestroy, AfterViewInit, signal, computed, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -23,6 +24,7 @@ import { environment } from '../../../environments/environment';
 export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef;
 
+  readonly LISTING_LIMITS = LISTING_LIMITS;
   form!: FormGroup;
   isSubmitting = signal(false);
   isMapReady = signal(false);
@@ -247,18 +249,18 @@ export class SubmitListingComponent implements OnInit, AfterViewInit, OnDestroy 
     const detectedTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
     this.form = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(100)]],
-      description: ['', [Validators.maxLength(2000)]],
-      address: ['', [Validators.maxLength(200)]],
-      city: ['', [Validators.maxLength(100)]],
-      country: ['', [Validators.maxLength(100)]],
+      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(LISTING_LIMITS.name)]],
+      description: ['', [Validators.maxLength(LISTING_LIMITS.description)]],
+      address: ['', [Validators.maxLength(LISTING_LIMITS.address)]],
+      city: ['', [Validators.maxLength(LISTING_LIMITS.city)]],
+      country: ['', [Validators.maxLength(LISTING_LIMITS.country)]],
       // Filled from the address search only; lets the map group the place by country
       countryCode: [null as string | null],
       timezone: [detectedTimezone, [Validators.required]],
       latitude: [null as number | null, [Validators.required, Validators.min(-90), Validators.max(90)]],
       longitude: [null as number | null, [Validators.required, Validators.min(-180), Validators.max(180)]],
       isPermanent: [true],
-      openingHours: ['', [Validators.maxLength(255)]],
+      openingHours: ['', [Validators.maxLength(LISTING_LIMITS.openingHours)]],
       website: ['', [Validators.pattern(/^https?:\/\/.+/)]],
       facebook: ['', [Validators.pattern(/^https?:\/\/.+/)]],
       instagram: ['', [Validators.pattern(/^https?:\/\/.+/)]],

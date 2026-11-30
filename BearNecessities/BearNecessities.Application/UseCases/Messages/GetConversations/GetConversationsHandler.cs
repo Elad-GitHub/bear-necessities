@@ -38,15 +38,12 @@ public sealed class GetConversationsHandler : IRequestHandler<GetConversationsRe
             .Distinct()
             .ToList();
 
-        var usersTask = _unitOfWork.Users.GetByIdsAsync(otherUserIds, cancellationToken);
-        var previewsTask = _unitOfWork.Conversations.GetLastMessagePreviewsAsync(conversationIds, cancellationToken);
-        var unreadTask = _unitOfWork.Conversations.GetUnreadCountsPerConversationAsync(userId, conversationIds, cancellationToken);
+        // One query at a time: the repositories share one DbContext, which does not allow parallel queries
+        var users = await _unitOfWork.Users.GetByIdsAsync(otherUserIds, cancellationToken);
+        var previews = await _unitOfWork.Conversations.GetLastMessagePreviewsAsync(conversationIds, cancellationToken);
+        var unreadCounts = await _unitOfWork.Conversations.GetUnreadCountsPerConversationAsync(userId, conversationIds, cancellationToken);
 
-        await Task.WhenAll(usersTask, previewsTask, unreadTask);
-
-        var userMap = usersTask.Result.ToDictionary(u => u.Id);
-        var previews = previewsTask.Result;
-        var unreadCounts = unreadTask.Result;
+        var userMap = users.ToDictionary(u => u.Id);
 
         var items = conversations.Select(c =>
         {

@@ -86,12 +86,16 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddCors(options =>
-        options.AddPolicy("DevelopmentCors", policy =>
-            policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
-}
+// The web app is served from its own origin, so the browser needs CORS in every environment; production lists its origins
+const string CorsPolicyName = "WebApp";
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+    options.AddPolicy(CorsPolicyName, policy =>
+    {
+        if (builder.Environment.IsDevelopment()) policy.AllowAnyOrigin();
+        else policy.WithOrigins(allowedOrigins);
+        policy.AllowAnyMethod().AllowAnyHeader();
+    }));
 
 var app = builder.Build();
 
@@ -178,8 +182,9 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-    app.UseCors("DevelopmentCors");
 }
+
+app.UseCors(CorsPolicyName);
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

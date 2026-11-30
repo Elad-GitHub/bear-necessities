@@ -44,18 +44,16 @@ public sealed class GetSavedItemsHandler : IRequestHandler<GetSavedItemsRequest,
             .Select(s => new EventId(s.TargetId))
             .ToList();
 
-        var placesTask = placeIds.Count > 0
-            ? _unitOfWork.Places.GetByIdsAsync(placeIds, cancellationToken)
-            : Task.FromResult(new List<Domain.Entities.Place>());
+        // One query at a time: the repositories share one DbContext, which does not allow parallel queries
+        var places = placeIds.Count > 0
+            ? await _unitOfWork.Places.GetByIdsAsync(placeIds, cancellationToken)
+            : [];
+        var events = eventIds.Count > 0
+            ? await _unitOfWork.Events.GetByIdsAsync(eventIds, cancellationToken)
+            : [];
 
-        var eventsTask = eventIds.Count > 0
-            ? _unitOfWork.Events.GetByIdsAsync(eventIds, cancellationToken)
-            : Task.FromResult(new List<Domain.Entities.Event>());
-
-        await Task.WhenAll(placesTask, eventsTask);
-
-        var placeMap = placesTask.Result.ToDictionary(p => p.Id.Value);
-        var eventMap = eventsTask.Result.ToDictionary(e => e.Id.Value);
+        var placeMap = places.ToDictionary(p => p.Id.Value);
+        var eventMap = events.ToDictionary(e => e.Id.Value);
 
         var items = savedItems.Select(s =>
         {

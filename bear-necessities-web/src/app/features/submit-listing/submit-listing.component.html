@@ -38,7 +38,7 @@
             <textarea id="description" formControlName="description" rows="4"
               placeholder="Describe the vibe, what happens here, who it's for..."
               [class.error]="isFieldInvalid('description')"></textarea>
-            <span class="char-count">{{ form.get('description')?.value?.length || 0 }} / 2000</span>
+            <span class="char-count">{{ form.get('description')?.value?.length || 0 }} / {{ LISTING_LIMITS.description }}</span>
             <span class="error-msg" *ngIf="isFieldInvalid('description')">{{ getFieldError('description') }}</span>
           </div>
 
