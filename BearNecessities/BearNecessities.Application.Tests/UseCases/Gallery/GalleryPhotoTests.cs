@@ -16,6 +16,7 @@ public class GalleryPhotoTests
     private readonly Mock<IUnitOfWork> _mockUnitOfWork = new() { DefaultValue = DefaultValue.Mock };
     private readonly Mock<ICurrentUserService> _mockCurrentUser = new();
     private readonly Mock<IStorageService> _mockStorage = new();
+    private readonly Mock<IMediaPreviewLinks> _mockPreviewLinks = new();
     private readonly UserId _memberId = new(Guid.NewGuid());
 
     public GalleryPhotoTests()
@@ -23,6 +24,7 @@ public class GalleryPhotoTests
         _mockCurrentUser.Setup(x => x.IsAuthenticated).Returns(true);
         _mockCurrentUser.Setup(x => x.UserId).Returns(_memberId);
         _mockStorage.Setup(x => x.ObjectExistsAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _mockPreviewLinks.Setup(x => x.CreatePath(It.IsAny<Guid>())).Returns((Guid id) => $"/media/{id}/content?expires=1&signature=sig");
     }
 
     private Domain.Entities.Media GivenUpload(MediaOwnerType ownerType, Guid ownerId, UserId? uploadedBy = null)
@@ -35,7 +37,7 @@ public class GalleryPhotoTests
     }
 
     private Task<ConfirmUploadResponse> Confirm(Domain.Entities.Media media) =>
-        new ConfirmUploadHandler(_mockUnitOfWork.Object, _mockCurrentUser.Object, _mockStorage.Object)
+        new ConfirmUploadHandler(_mockUnitOfWork.Object, _mockCurrentUser.Object, _mockStorage.Object, _mockPreviewLinks.Object)
             .HandleAsync(new ConfirmUploadRequest(media.Id));
 
     [Fact]
@@ -46,6 +48,7 @@ public class GalleryPhotoTests
         var response = await Confirm(media);
 
         response.ModerationStatus.Should().Be("Pending");
+        response.PreviewPath.Should().Contain("signature=", "a photo under review is shown to its uploader only through a signed link");
     }
 
     [Fact]
@@ -57,6 +60,7 @@ public class GalleryPhotoTests
         var response = await Confirm(media);
 
         response.ModerationStatus.Should().Be("Approved");
+        response.PreviewPath.Should().Be($"/media/{media.Id}/content");
     }
 
     [Fact]

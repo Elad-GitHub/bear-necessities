@@ -12,6 +12,8 @@ export interface PendingPhotoDto {
   uploadedByName: string;
   uploadedAt: string;
   reviewSnippet?: string | null;
+  // Signed API path that shows the photo while it waits for review (valid for an hour)
+  previewPath: string;
 }
 
 export interface PendingPlacesResponse {

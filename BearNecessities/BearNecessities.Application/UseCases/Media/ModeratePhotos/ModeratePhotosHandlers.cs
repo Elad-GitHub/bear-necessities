@@ -9,8 +9,9 @@ namespace BearNecessities.Application.UseCases.Media.ModeratePhotos;
 public sealed record GetPendingPhotosRequest;
 
 /// <param name="ReviewSnippet">The start of the review the photo came with, if any, so the admin sees its context.</param>
+/// <param name="PreviewPath">A signed API path that shows the photo to the admin for the next hour.</param>
 public sealed record PendingPhotoDto(
-    Guid Id, Guid PlaceId, string PlaceName, string UploadedByName, DateTime UploadedAt, string? ReviewSnippet);
+    Guid Id, Guid PlaceId, string PlaceName, string UploadedByName, DateTime UploadedAt, string? ReviewSnippet, string PreviewPath);
 
 public sealed record GetPendingPhotosResponse(List<PendingPhotoDto> Items);
 
@@ -26,11 +27,13 @@ public sealed class GetPendingPhotosHandler : IRequestHandler<GetPendingPhotosRe
 
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
+    private readonly IMediaPreviewLinks _previewLinks;
 
-    public GetPendingPhotosHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+    public GetPendingPhotosHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IMediaPreviewLinks previewLinks)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
+        _previewLinks = previewLinks;
     }
 
     public async Task<GetPendingPhotosResponse> HandleAsync(GetPendingPhotosRequest request, CancellationToken cancellationToken = default)
@@ -56,7 +59,8 @@ public sealed class GetPendingPhotosHandler : IRequestHandler<GetPendingPhotosRe
             placeNames.GetValueOrDefault(photo.OwnerId, UnknownName),
             uploaderNames.GetValueOrDefault(photo.UploadedBy.Value, UnknownName),
             photo.CreatedAt,
-            photo.ReviewId is { } reviewId ? Shorten(reviewBodies.GetValueOrDefault(reviewId)) : null)).ToList();
+            photo.ReviewId is { } reviewId ? Shorten(reviewBodies.GetValueOrDefault(reviewId)) : null,
+            _previewLinks.CreatePath(photo.Id))).ToList();
 
         return new GetPendingPhotosResponse(items);
     }

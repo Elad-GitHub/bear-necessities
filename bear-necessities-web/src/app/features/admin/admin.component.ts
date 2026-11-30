@@ -181,7 +181,7 @@ export class AdminComponent implements OnInit {
   }
 
   photoUrl(photo: PendingPhotoDto): string {
-    return this.mediaService.contentUrl(photo.id);
+    return this.mediaService.previewUrl(photo.previewPath);
   }
 
   approvePhoto(photo: PendingPhotoDto): void {

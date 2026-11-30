@@ -23,6 +23,12 @@ interface RequestUploadResponse {
   expiresAt: string;
 }
 
+interface ConfirmUploadResponse {
+  mediaId: string;
+  moderationStatus: string;
+  previewPath: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -42,8 +48,9 @@ export class MediaService {
         this.http.put(presigned.uploadUrl, file, {
           headers: { 'Content-Type': file.type }
         }).pipe(
-          switchMap(() => this.api.post<any>('/media/confirm-upload', { mediaId: presigned.mediaId })),
-          map(() => ({ id: presigned.mediaId, url: this.contentUrl(presigned.mediaId) }))
+          switchMap(() => this.api.post<ConfirmUploadResponse>('/media/confirm-upload', { mediaId: presigned.mediaId })),
+          // A photo waiting for review is only served through its signed preview link
+          map(confirmed => ({ id: presigned.mediaId, url: this.previewUrl(confirmed.previewPath) }))
         )
       )
     );
@@ -52,6 +59,11 @@ export class MediaService {
   /** Image source served through our API rather than the public bucket URL. */
   contentUrl(mediaId: string): string {
     return `${environment.apiUrl}/media/${mediaId}/content`;
+  }
+
+  /** Full URL for an API path such as a signed preview ("/media/{id}/content?expires=…&signature=…"). */
+  previewUrl(previewPath: string): string {
+    return `${environment.apiUrl}${previewPath}`;
   }
 
   getByOwner(ownerType: 'Place' | 'Event', ownerId: string): Observable<{ items: MediaItemDto[] }> {

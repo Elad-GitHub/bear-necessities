@@ -212,6 +212,7 @@ public static class DependencyInjection
         services.Configure<Trips.GeminiSettings>(configuration.GetSection(Trips.GeminiSettings.SectionName));
         services.AddSingleton<SmartItineraryPlanner>();
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IMediaPreviewLinks, MediaPreviewLinks>();
         services.AddSingleton<Trips.AiPlannerBudget>();
         services.AddHttpClient<Trips.GeminiItineraryPlanner>();
         services.AddScoped<IItineraryPlanner, Trips.FallbackItineraryPlanner>();

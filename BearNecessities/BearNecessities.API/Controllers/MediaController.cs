@@ -58,13 +58,14 @@ public class MediaController : BaseApiController
         Ok(await _reviewPhotoHandler.HandleAsync(new ReviewPhotoRequest(id, IsApproved: false), cancellationToken));
 
     [HttpGet("{id:guid}/content")]
-    public async Task<IActionResult> GetContent(Guid id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetContent(
+        Guid id, [FromQuery] long? expires, [FromQuery] string? signature, CancellationToken cancellationToken = default)
     {
-        var download = await _contentHandler.HandleAsync(new GetMediaContentRequest(id), cancellationToken);
-        if (download is null) return NotFound();
+        var content = await _contentHandler.HandleAsync(new GetMediaContentRequest(id, expires, signature), cancellationToken);
+        if (content is null) return NotFound();
 
-        Response.Headers.CacheControl = "public, max-age=86400";
-        return File(download.Content, download.ContentType);
+        Response.Headers.CacheControl = content.IsPublic ? "public, max-age=86400" : "private, no-store";
+        return File(content.Download.Content, content.Download.ContentType);
     }
 
     [HttpPost("request-upload")]

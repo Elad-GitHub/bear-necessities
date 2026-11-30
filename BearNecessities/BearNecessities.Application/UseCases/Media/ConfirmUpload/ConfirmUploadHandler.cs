@@ -10,12 +10,14 @@ public sealed class ConfirmUploadHandler : IRequestHandler<ConfirmUploadRequest,
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
     private readonly IStorageService _storage;
+    private readonly IMediaPreviewLinks _previewLinks;
 
-    public ConfirmUploadHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IStorageService storage)
+    public ConfirmUploadHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser, IStorageService storage, IMediaPreviewLinks previewLinks)
     {
         _unitOfWork = unitOfWork;
         _currentUser = currentUser;
         _storage = storage;
+        _previewLinks = previewLinks;
     }
 
     public async Task<ConfirmUploadResponse> HandleAsync(ConfirmUploadRequest request, CancellationToken cancellationToken = default)
@@ -43,6 +45,9 @@ public sealed class ConfirmUploadHandler : IRequestHandler<ConfirmUploadRequest,
         await _unitOfWork.Media.UpdateAsync(media, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return new ConfirmUploadResponse(media.Id, media.Url, media.ModerationStatus.ToString());
+        var previewPath = media.ModerationStatus == ModerationStatus.Approved
+            ? $"/media/{media.Id}/content"
+            : _previewLinks.CreatePath(media.Id);
+        return new ConfirmUploadResponse(media.Id, media.Url, media.ModerationStatus.ToString(), previewPath);
     }
 }
